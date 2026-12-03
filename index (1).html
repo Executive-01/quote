@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ST4R — Path of Evaluation</title>
+  <style>
+    :root {
+      --bg-deep: #04060d;
+      --bg-mid: #0a1024;
+      --accent-gold: #f5c36d;
+      --accent-amber: #ff8c42;
+      --accent-cyan: #5ce1e6;
+      --text-main: #f3f6ff;
+      --text-muted: #9aa7c7;
+      --glass-bg: rgba(12, 18, 36, 0.56);
+      --glass-border: rgba(255, 255, 255, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 25%, #121c3d 0%, #070b19 52%, #03040a 100%);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* HD Canvas Background */
+    #cosmos-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      display: block;
+    }
+
+    /* Ambient Aurora Glow Layers */
+    .aurora {
+      position: fixed;
+      inset: -20%;
+      z-index: 1;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 22% 30%, rgba(92, 225, 230, 0.12), transparent 42%),
+        radial-gradient(circle at 78% 68%, rgba(245, 195, 109, 0.14), transparent 45%),
+        radial-gradient(circle at 50% 50%, rgba(124, 92, 255, 0.09), transparent 55%);
+      filter: blur(45px);
+      animation: auroraDrift 18s ease-in-out infinite alternate;
+    }
+
+    @keyframes auroraDrift {
+      0% { transform: scale(1) translate3d(-2%, -1%, 0) rotate(0deg); }
+      50% { transform: scale(1.06) translate3d(2%, 2%, 0) rotate(2deg); }
+      100% { transform: scale(1.02) translate3d(-1%, 3%, 0) rotate(-2deg); }
+    }
+
+    /* Main Layout Wrapper */
+    .stage {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(16px, 4vw, 40px);
+    }
+
+    /* Glassmorphic Card */
+    .card {
+      position: relative;
+      width: 100%;
+      max-width: 760px;
+      padding: clamp(28px, 5vw, 54px) clamp(22px, 5vw, 52px);
+      border-radius: 28px;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      box-shadow:
+        0 28px 80px rgba(0, 0, 0, 0.65),
+        inset 0 1px 0 rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(22px) saturate(140%);
+      -webkit-backdrop-filter: blur(22px) saturate(140%);
+      text-align: center;
+      overflow: hidden;
+      animation: cardReveal 1.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Subtle Animated Border Shimmer */
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 28px;
+      padding: 1px;
+      background: linear-gradient(
+        130deg,
+        rgba(245, 195, 109, 0.45),
+        rgba(255, 255, 255, 0.04) 40%,
+        rgba(92, 225, 230, 0.38)
+      );
+      -webkit-mask:
+        linear-gradient(#fff 0 0) content-box,
+        linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+    }
+
+    @keyframes cardReveal {
+      from {
+        opacity: 0;
+        transform: translateY(24px) scale(0.97);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* Top Tagline Badge */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--accent-gold);
+      margin-bottom: clamp(20px, 3vw, 30px);
+    }
+
+    .badge-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent-gold);
+      box-shadow: 0 0 10px var(--accent-gold);
+      animation: pulseDot 2.2s infinite ease-in-out;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 0.45; transform: scale(0.9); }
+      50% { opacity: 1; transform: scale(1.25); }
+    }
+
+    /* Quote Typography */
+    .quote-text {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(1.18rem, 2.5vw, 1.62rem);
+      line-height: 1.72;
+      font-weight: 400;
+      color: var(--text-main);
+      letter-spacing: 0.01em;
+      margin-bottom: 24px;
+      text-shadow: 0 2px 18px rgba(0, 0, 0, 0.45);
+    }
+
+    .quote-highlight {
+      background: linear-gradient(120deg, #ffe3a3, #f5c36d, #7de8ec);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      font-style: italic;
+    }
+
+    .author {
+      display: inline-block;
+      font-size: clamp(0.88rem, 1.5vw, 1rem);
+      font-weight: 700;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--accent-gold);
+      margin-bottom: clamp(26px, 4vw, 36px);
+      position: relative;
+    }
+
+    .author::before,
+    .author::after {
+      content: "";
+      display: inline-block;
+      width: 24px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(245, 195, 109, 0.7));
+      vertical-align: middle;
+      margin: 0 12px;
+    }
+
+    .author::after {
+      background: linear-gradient(90deg, rgba(245, 195, 109, 0.7), transparent);
+    }
+
+    /* Custom Audio Controller */
+    .player-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      padding: 18px 20px;
+      border-radius: 20px;
+      background: rgba(5, 8, 18, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .controls-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .play-btn {
+      flex-shrink: 0;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, var(--accent-gold), var(--accent-amber));
+      color: #0b0e17;
+      box-shadow: 0 6px 22px rgba(245, 195, 109, 0.35);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .play-btn:hover {
+      transform: scale(1.06);
+      box-shadow: 0 8px 28px rgba(245, 195, 109, 0.55);
+    }
+
+    .play-btn:active {
+      transform: scale(0.96);
+    }
+
+    .play-btn svg {
+      width: 20px;
+      height: 20px;
+      fill: currentColor;
+    }
+
+    .progress-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      width: 0%;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent-cyan), var(--accent-gold));
+      transition: width 0.1s linear;
+    }
+
+    .time-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Visualizer Bars */
+    .visualizer {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 4px;
+      height: 18px;
+    }
+
+    .bar {
+      width: 3px;
+      height: 4px;
+      border-radius: 3px;
+      background: linear-gradient(to top, var(--accent-cyan), var(--accent-gold));
+      transition: height 0.15s ease;
+    }
+
+    .playing .bar {
+      animation: equalize 0.9s infinite ease-in-out alternate;
+    }
+
+    .playing .bar:nth-child(1) { animation-delay: 0.05s; }
+    .playing .bar:nth-child(2) { animation-delay: 0.25s; }
+    .playing .bar:nth-child(3) { animation-delay: 0.45s; }
+    .playing .bar:nth-child(4) { animation-delay: 0.15s; }
+    .playing .bar:nth-child(5) { animation-delay: 0.35s; }
+    .playing .bar:nth-child(6) { animation-delay: 0.55s; }
+    .playing .bar:nth-child(7) { animation-delay: 0.2s; }
+
+    @keyframes equalize {
+      0% { height: 4px; }
+      100% { height: 18px; }
+    }
+
+    .hint-text {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      letter-spacing: 0.02em;
+    }
+
+    /* Mobile Adjustments */
+    @media (max-width: 480px) {
+      .card {
+        border-radius: 22px;
+        padding: 26px 20px;
+      }
+      .author::before,
+      .author::after {
+        width: 14px;
+        margin: 0 8px;
+      }
+      .play-btn {
+        width: 44px;
+        height: 44px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="cosmos-canvas"></canvas>
+  <div class="aurora"></div>
+
+  <main class="stage">
+    <section class="card" aria-label="Motivational Quote and Audio Player">
+      <div class="badge">
+        <span class="badge-dot"></span>
+        <span>Refinement &bull; Evolution</span>
+      </div>
+
+      <blockquote class="quote-text">
+        &ldquo;Everything is a mistake. <span class="quote-highlight">Failure is not a stopping point</span>, but rather valuable material for evaluation&mdash;a way to refine your approach and move toward a better path.&rdquo;
+      </blockquote>
+
+      <div class="author">-ST4R</div>
+
+      <div class="player-box" id="player-box">
+        <div class="controls-row">
+          <button class="play-btn" id="play-btn" aria-label="Play or Pause Audio">
+            <svg id="icon-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+            <svg id="icon-pause" viewBox="0 0 24 24" style="display:none;"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+          </button>
+
+          <div class="progress-wrap">
+            <div class="progress-bar" id="progress-bar">
+              <div class="progress-fill" id="progress-fill"></div>
+            </div>
+            <div class="time-row">
+              <span id="current-time">0:00</span>
+              <span id="duration-time">0:00</span>
+            </div>
+          </div>
+
+          <div class="visualizer" id="visualizer" aria-hidden="true">
+            <span class="bar"></span>
+            <span class="bar"></span>
+            <span class="bar"></span>
+            <span class="bar"></span>
+            <span class="bar"></span>
+            <span class="bar"></span>
+            <span class="bar"></span>
+          </div>
+        </div>
+
+        <p class="hint-text" id="status-text">Tap anywhere or press play to listen</p>
+      </div>
+
+      <audio id="bg-audio" preload="auto" loop>
+        <source src="ssstik.io_1796292079460_HV4k2L.mp3" type="audio/mpeg" />
+      </audio>
+    </section>
+  </main>
+
+  <script>
+    /* =========================================================
+       1. HD CONSTELLATION & GOLDEN ASCENDING PARTICLES CANVAS
+       Symbolizing fragmented mistakes connecting into a clear path
+    ========================================================= */
+    const canvas = document.getElementById("cosmos-canvas");
+    const ctx = canvas.getContext("2d");
+
+    let width = 0;
+    let height = 0;
+    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let particles = [];
+    let shootingStars = [];
+
+    function resizeCanvas() {
+      width = window.innerWidth;
+      height = window.innerHeight;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      initParticles();
+    }
+
+    function initParticles() {
+      const count = Math.min(Math.floor((width * height) / 11000), 130);
+      particles = [];
+      for (let i = 0; i < count; i++) {
+        const isGolden = Math.random() > 0.42;
+        particles.push({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          vx: (Math.random() - 0.5) * 0.35,
+          vy: -0.15 - Math.random() * 0.45, // Rising gently toward a better path
+          radius: Math.random() * 2 + 0.7,
+          alpha: Math.random() * 0.65 + 0.25,
+          color: isGolden ? "245, 195, 109" : "92, 225, 230"
+        });
+      }
+    }
+
+    function spawnShootingStar() {
+      if (shootingStars.length < 2 && Math.random() < 0.012) {
+        shootingStars.push({
+          x: Math.random() * width * 0.8,
+          y: Math.random() * height * 0.35,
+          len: 90 + Math.random() * 90,
+          speed: 7 + Math.random() * 6,
+          alpha: 1
+        });
+      }
+    }
+
+    function animateCanvas() {
+      ctx.clearRect(0, 0, width, height);
+
+      // Draw connecting lines (evaluation & refinement network)
+      const maxDist = width < 600 ? 95 : 135;
+      for (let i = 0; i < particles.length; i++) {
+        const p1 = particles[i];
+        p1.x += p1.vx;
+        p1.y += p1.vy;
+
+        if (p1.y < -10) {
+          p1.y = height + 10;
+          p1.x = Math.random() * width;
+        }
+        if (p1.x < -10) p1.x = width + 10;
+        if (p1.x > width + 10) p1.x = -10;
+
+        for (let j = i + 1; j < particles.length; j++) {
+          const p2 = particles[j];
+          const dx = p1.x - p2.x;
+          const dy = p1.y - p2.y;
+          const dist = Math.hypot(dx, dy);
+
+          if (dist < maxDist) {
+            const lineAlpha = (1 - dist / maxDist) * 0.22;
+            ctx.strokeStyle = `rgba(245, 195, 109, ${lineAlpha})`;
+            ctx.lineWidth = 0.8;
+            ctx.beginPath();
+            ctx.moveTo(p1.x, p1.y);
+            ctx.lineTo(p2.x, p2.y);
+            ctx.stroke();
+          }
+        }
+
+        // Particle glow
+        ctx.beginPath();
+        ctx.arc(p1.x, p1.y, p1.radius, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(${p1.color}, ${p1.alpha})`;
+        ctx.shadowBlur = 10;
+        ctx.shadowColor = `rgba(${p1.color}, 0.8)`;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+      }
+
+      // Shooting stars
+      spawnShootingStar();
+      for (let i = shootingStars.length - 1; i >= 0; i--) {
+        const s = shootingStars[i];
+        s.x += s.speed;
+        s.y += s.speed * 0.45;
+        s.alpha -= 0.018;
+
+        if (s.alpha <= 0) {
+          shootingStars.splice(i, 1);
+          continue;
+        }
+
+        const grad = ctx.createLinearGradient(s.x, s.y, s.x - s.len, s.y - s.len * 0.45);
+        grad.addColorStop(0, `rgba(255, 240, 200, ${s.alpha})`);
+        grad.addColorStop(1, "rgba(255, 240, 200, 0)");
+
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(s.x, s.y);
+        ctx.lineTo(s.x - s.len, s.y - s.len * 0.45);
+        ctx.stroke();
+      }
+
+      requestAnimationFrame(animateCanvas);
+    }
+
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+    animateCanvas();
+
+    /* =========================================================
+       2. AUDIO PLAYER & AUTO-UNLOCK ON FIRST INTERACTION
+    ========================================================= */
+    const audio = document.getElementById("bg-audio");
+    const playBtn = document.getElementById("play-btn");
+    const iconPlay = document.getElementById("icon-play");
+    const iconPause = document.getElementById("icon-pause");
+    const playerBox = document.getElementById("player-box");
+    const progressBar = document.getElementById("progress-bar");
+    const progressFill = document.getElementById("progress-fill");
+    const currentTimeEl = document.getElementById("current-time");
+    const durationTimeEl = document.getElementById("duration-time");
+    const statusText = document.getElementById("status-text");
+
+    function formatTime(sec) {
+      if (!isFinite(sec)) return "0:00";
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${m}:${s < 10 ? "0" : ""}${s}`;
+    }
+
+    function updateUI(isPlaying) {
+      if (isPlaying) {
+        iconPlay.style.display = "none";
+        iconPause.style.display = "block";
+        playerBox.classList.add("playing");
+        statusText.textContent = "Now Playing — ssstik.io_1796292079460_HV4k2L.mp3";
+      } else {
+        iconPlay.style.display = "block";
+        iconPause.style.display = "none";
+        playerBox.classList.remove("playing");
+        statusText.textContent = "Paused — Tap play to resume";
+      }
+    }
+
+    function togglePlay() {
+      if (audio.paused) {
+        audio.play().then(() => updateUI(true)).catch(() => {
+          statusText.textContent = "Audio file not found in same folder";
+        });
+      } else {
+        audio.pause();
+        updateUI(false);
+      }
+    }
+
+    playBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      togglePlay();
+    });
+
+    // Try autoplay; if blocked by mobile/desktop browser, unlock on first tap anywhere
+    window.addEventListener("load", () => {
+      audio.play().then(() => updateUI(true)).catch(() => {
+        const unlockAudio = () => {
+          audio.play().then(() => updateUI(true)).catch(() => {});
+          document.removeEventListener("click", unlockAudio);
+          document.removeEventListener("touchstart", unlockAudio);
+        };
+        document.addEventListener("click", unlockAudio, { once: true });
+        document.addEventListener("touchstart", unlockAudio, { once: true });
+      });
+    });
+
+    audio.addEventListener("loadedmetadata", () => {
+      durationTimeEl.textContent = formatTime(audio.duration);
+    });
+
+    audio.addEventListener("timeupdate", () => {
+      if (audio.duration) {
+        const pct = (audio.currentTime / audio.duration) * 100;
+        progressFill.style.width = `${pct}%`;
+        currentTimeEl.textContent = formatTime(audio.currentTime);
+      }
+    });
+
+    audio.addEventListener("error", () => {
+      statusText.textContent = "Pastikan file MP3 ada di folder/repo yang sama";
+    });
+
+    progressBar.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (!audio.duration) return;
+      const rect = progressBar.getBoundingClientRect();
+      const clickX = e.clientX - rect.left;
+      audio.currentTime = (clickX / rect.width) * audio.duration;
+    });
+  </script>
+</body>
+</html>
